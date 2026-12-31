@@ -29,6 +29,7 @@ package gov.nist.secauto.metaschema.databind.io.yaml.impl;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactoryBuilder;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
+import com.fasterxml.jackson.dataformat.yaml.YAMLParser;
 
 import gov.nist.secauto.metaschema.core.configuration.IConfiguration;
 import gov.nist.secauto.metaschema.core.configuration.IMutableConfiguration;
@@ -66,6 +67,11 @@ public final class YamlFactoryFactory {
     int codePointLimit = config.get(DeserializationFeature.YAML_CODEPOINT_LIMIT);
     loaderOptions.setCodePointLimit(codePointLimit);
     builder.loaderOptions(loaderOptions);
+
+    // OSCAL references YAML 1.2, where only "true" and "false" are booleans.
+    // Parse YAML 1.1 boolean-like words (yes/no/on/off) as strings instead of
+    // booleans, so string-valued fields keep their literal value.
+    builder.enable(YAMLParser.Feature.PARSE_BOOLEAN_LIKE_WORDS_AS_STRINGS);
 
     YAMLFactory retval = ObjectUtils.notNull(builder.build());
     JsonFactoryFactory.configureJsonFactory(retval);

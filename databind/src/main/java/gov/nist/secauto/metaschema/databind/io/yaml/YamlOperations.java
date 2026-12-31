@@ -42,10 +42,20 @@ import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 public final class YamlOperations {
+  /**
+   * YAML 1.2 boolean resolution: only {@code true} and {@code false} (and
+   * their capitalized forms) are booleans. SnakeYAML's default
+   * {@link Resolver#BOOL} pattern also resolves YAML 1.1 boolean-like words
+   * such as {@code yes}/{@code no}/{@code on}/{@code off}, which OSCAL's
+   * YAML 1.2 representation treats as strings.
+   */
+  private static final Pattern YAML_1_2_BOOL = Pattern.compile("^(?:true|True|TRUE|false|False|FALSE)$");
+
   private static final Yaml YAML_PARSER;
 
   static {
@@ -57,7 +67,7 @@ public final class YamlOperations {
     YAML_PARSER = new Yaml(constructor, representer, dumperOptions, loaderOptions, new Resolver() {
       @Override
       protected void addImplicitResolvers() {
-        addImplicitResolver(Tag.BOOL, BOOL, "yYnNtTfFoO");
+        addImplicitResolver(Tag.BOOL, YAML_1_2_BOOL, "tTfF");
         addImplicitResolver(Tag.INT, INT, "-+0123456789");
         addImplicitResolver(Tag.FLOAT, FLOAT, "-+0123456789.");
         addImplicitResolver(Tag.MERGE, MERGE, "<");
