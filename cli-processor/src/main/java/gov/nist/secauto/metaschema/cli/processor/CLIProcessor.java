@@ -422,9 +422,10 @@ public class CLIProcessor {
         @NonNull String message) {
       showHelp();
 
-      ExitStatus retval = ExitCode.INVALID_COMMAND.exitMessage(message);
-      retval.generateMessage(false);
-      return retval;
+      // Do not generate the message here: processCommand() generates the
+      // message for every returned ExitStatus. Generating it in both places
+      // prints the same invalid-command message twice (oscal-cli #312).
+      return ExitCode.INVALID_COMMAND.exitMessage(message);
     }
 
     /**
